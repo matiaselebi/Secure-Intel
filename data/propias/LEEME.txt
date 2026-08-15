@@ -1,0 +1,16 @@
+Dejá acá tus propias listas, una entrada por línea.
+
+El nombre del archivo dice qué contiene:
+
+    ip_loquesea.txt        una IP por línea
+    dominio_loquesea.txt   un dominio por línea
+    rango_loquesea.txt     un CIDR por línea (ej: 10.0.0.0/8)
+
+Las líneas que empiezan con # se ignoran.
+
+Estas listas pasan por la MISMA validación que los feeds de internet: si una
+entrada no tiene forma de lo que dice el nombre del archivo, se descarta y se
+avisa. Una lista tuya mal escrita falla tan ruidosamente como un feed remoto
+corrupto, que es lo que querés.
+
+Este archivo no se toma como lista: no empieza con ip_, dominio_ ni rango_.

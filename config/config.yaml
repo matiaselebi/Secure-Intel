@@ -1,0 +1,66 @@
+# Secure-Intel: de dónde salen los feeds de amenazas de toda la suite.
+#
+# Esto NO se corre solo. Es una librería más un script de actualización. Para
+# bajar los datos: python scripts/actualizar.py
+
+base:
+  # La base que leen SecureProxy, SecureDNS y SecureHIPS. La escribe un solo
+  # programa (scripts/actualizar.py); todos los demás la abren en solo lectura.
+  ruta: "data/intel.db"
+
+fuentes:
+  # Vacío = todas las que no son opcionales (URLhaus, OpenPhish, Feodo
+  # Tracker, FireHOL y TOR). Con nombres, solo esas.
+  solo: []
+  # StevenBlack (publicidad y rastreadores) es grande y mucha gente ya lo tiene
+  # cubierto con un bloqueador en el navegador, así que no se baja si no lo
+  # pedís explícitamente.
+  incluir_opcionales: false
+  # Cada cuánto se vuelve a bajar una fuente que ya salió bien. Los feeds se
+  # actualizan varias veces por día; bajarlos cada media hora es gastar ancho
+  # de banda de un servicio gratuito sin ganar nada.
+  horas_entre_bajadas: 6
+
+  # Fuentes propias, además de las seis que trae el código. Cada una necesita
+  # nombre, url, formato y tipo. Lo que esté mal se avisa por consola y se
+  # saltea: un typo acá no puede dejar sin bajar a las demás.
+  #
+  #   formato: hostfile  ->  "0.0.0.0 dominio.com"
+  #            urls      ->  URLs enteras, se guarda el dominio
+  #            lineas    ->  una entrada por línea, # es comentario
+  #   tipo:    dominio | ip | rango
+  #
+  # La URL tiene que ser http o https. Nada de file:// ni ftp://.
+  #
+  # propias:
+  #   - nombre: "Mi lista de la facultad"
+  #     url: "https://ejemplo.edu.ar/bloqueados.txt"
+  #     formato: "lineas"
+  #     tipo: "ip"
+  #     categoria: "propia"
+
+  # Carpeta donde dejar listas propias como archivos de texto, sin URL. El
+  # nombre del archivo dice qué contiene: ip_..., dominio_... o rango_...
+  # Ver data/propias/LEEME.txt
+  carpeta_propias: "data/propias"
+
+exportar:
+  # Escribir los archivos de texto que SecureProxy y SecureDNS ya venían
+  # leyendo. Es lo que permite que la migración no toque el motor de filtrado
+  # de ninguno de los dos: lo único que cambia es de dónde salen esos archivos.
+  habilitado: true
+  # Vacío = buscar los proyectos solos entre las carpetas hermanas.
+  proxy: ""
+  dns: ""
+
+dashboard:
+  host: "127.0.0.1"
+  # 8893 para no chocar con el resto de la suite: 8888/8889 SecureProxy,
+  # 8890 SecureDNS, 8891 SecureVPN, 8892 SecureHIPS, 8899 SecureCenter.
+  port: 8893
+  # Cada cuántas horas vuelve a bajar solo mientras el proceso está prendido.
+  horas_entre_actualizaciones: 6
+  # Si intenta actualizar apenas arranca. Respeta el intervalo mínimo de
+  # fuentes.horas_entre_bajadas, así que prender y apagar el núcleo cinco
+  # veces en una tarde no baja seis feeds cinco veces.
+  actualizar_al_arrancar: true

@@ -1,0 +1,22 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pytest
+      - run: pytest tests/ -q
+      # Que el config de ejemplo se pueda cargar. Un YAML mal escrito no lo
+      # agarra ningún test unitario y rompe recién al correrlo de verdad.
+      - run: python -c "import sys; sys.path.insert(0,'src'); from secureintel.config_loader import load_config; print(load_config())"
+      # Que el script arranque sin explotar. Con una fuente que no existe
+      # recorre todos los imports y el config, y no baja nada: un CI que
+      # dependiera de que abuse.ch esté arriba fallaría por razones que no
+      # tienen que ver con el código.
+      - run: python scripts/actualizar.py --solo NoExiste
